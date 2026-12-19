@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koushik M — Robotics & Embedded Systems Portfolio</title>
+<meta name="claude:search" content="Personal engineering portfolio of a mechatronics student. Hero, skills, filterable robotics and embedded projects with detail modals, achievements timeline, certificates and a workshop photo gallery. Dark engineering look with a light mode toggle.">
+<meta name="description" content="Portfolio of Koushik M — robotics, embedded systems, AIoT and edge AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav"><div class="wrap nav-in">
+  <a class="logo mono" href="#hero">&lt;km/&gt;</a>
+  <nav id="links"></nav>
+  <button id="theme" class="ibtn" aria-label="Toggle light/dark theme">◐</button>
+</div></header>
+<main>
+  <section id="hero"></section>
+  <section id="about" class="sec"></section>
+  <section id="projects" class="sec"></section>
+  <section id="achievements" class="sec"></section>
+  <section id="certificates" class="sec"></section>
+  <section id="gallery" class="sec"></section>
+  <section id="contact" class="sec"></section>
+</main>
+<footer class="foot mono" id="foot"></footer>
+
+<div id="pm" class="ov" role="dialog" aria-modal="true"><div class="pm-box"><button class="x" data-act="close" aria-label="Close">✕</button><div id="pm-body"></div></div></div>
+<div id="lb" class="ov lbov" role="dialog" aria-modal="true">
+  <button class="x" data-act="lbclose" aria-label="Close">✕</button>
+  <button class="nv l" data-act="lbprev" aria-label="Previous">‹</button>
+  <figure><img id="lb-img" alt=""><figcaption id="lb-cap" class="mono"></figcaption></figure>
+  <button class="nv r" data-act="lbnext" aria-label="Next">›</button>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
