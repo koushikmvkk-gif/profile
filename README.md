@@ -1,20 +1,11 @@
 # Koushik M — Portfolio
 
-A responsive portfolio for robotics, embedded systems, AIoT and edge AI. This is a static site: no build step or framework is required.
+Responsive portfolio for robotics, embedded systems, AIoT and edge AI. This static site is published with GitHub Pages.
 
-## Live site
+Live site: https://koushikmvkk-gif.github.io/profile/
 
-**https://koushikmvkk-gif.github.io/profile/**
+## Update the site
 
-## Publish and update
+Edit profile content and image paths in `data.js`. Page structure, behavior and styling are in `index.html`, `app.js` and `styles.css`. Add photos under `assets/`.
 
-GitHub Actions deploys the contents of `main` to GitHub Pages whenever a commit is pushed. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** once. The included workflow handles later deployments.
-
-To preview locally, run `python -m http.server 8000` from the repository root and open `http://localhost:8000`.
-
-## Edit the profile
-
-- Update the text, links, projects, awards, certificates and gallery entries in `data.js`.
-- Update layout and styling in `index.html` and `styles.css`; page behavior is in `app.js`.
-- Keep image paths in `data.js` aligned with files in `assets/`.
-- Add a resume at `assets/resume.pdf` and set the `resume` value in `data.js` when it is ready to share.
+GitHub Actions publishes changes pushed to `main`. Preview locally with `python -m http.server 8000` from the repository root, then open `http://localhost:8000`.

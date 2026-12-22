@@ -1,148 +1,95 @@
-/* app.js — renders everything from data.js. You normally don't need to edit this. */
-const S = SITE;
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const G = {};      // lightbox groups
-let LB = null;     // current lightbox state
+/* Renders data.js into the page. Edit content in data.js, not here. */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P = SITE.projects, ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+const link = (icon, label, url, cls = '') => `<a class="btn ${cls}" href="${url}" ${url[0] === '#' ? '' : 'target="_blank" rel="noopener"'}>${icon ? `<i class="${icon}"></i>` : ''}${esc(label)}</a>`;
 
-// Placeholder SVG used whenever an image path is empty or the file is missing
-const ph = (label, w = 800, h = 500) => "data:image/svg+xml;utf8," + encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'><rect width='100%' height='100%' fill='#12202b'/>` +
-  `<path d='M0 ${h / 2}H${w}M${w / 2} 0V${h}' stroke='#1f3a4d' stroke-dasharray='6 8'/>` +
-  `<text x='50%' y='50%' fill='#5eead4' font-family='monospace' font-size='${Math.round(w / 28)}' text-anchor='middle'>${esc(label)}</text></svg>`);
-const im = (src, label, w, h, extra = "") =>
-  `<img loading="lazy" ${extra} src="${esc(src || ph(label, w, h))}" alt="${esc(label)}" data-ph="${esc(ph(label, w, h))}" onerror="this.onerror=null;this.src=this.dataset.ph">`;
-const item = (src, cap, w, h) => ({ src: src || ph(cap, w, h), fb: ph(cap, w, h), cap });
-const badges = a => (a || []).map(x => `<span class="badge">${esc(x)}</span>`).join("");
+/* Home */
+$('#intro').innerHTML = `<span class="pill">Mechatronics Engineering, 2023–2027</span><h1>Koushik M<b>.</b></h1><p class="tagline">I give code a body and <u>circuits a brain</u>.</p>
+<p class="lead">Robotics, embedded systems, IoT and Edge AI: from an interactive autonomous robot and heavy-duty robotic arms to smart monitoring systems.</p>
+<div class="btns">${link('', 'See my builds', '#projects', 'main') + link('fa-brands fa-whatsapp', 'WhatsApp', SITE.links.whatsapp) + link('fa-brands fa-linkedin-in', 'LinkedIn', SITE.links.linkedin) + link('fa-brands fa-github', 'GitHub', SITE.links.github) + link('fa-solid fa-envelope', 'Email', 'mailto:' + SITE.email)}</div>`;
+$('#frame').innerHTML = `<img src="${SITE.photo}" alt="Koushik M">` + [['🤖 Robotics','top:12%;left:-24px'],['🧠 Edge AI','bottom:20%;right:-20px'],['📡 IoT','bottom:-10px;left:30px']].map(([t,p]) => `<span class="chip" style="${p}">${t}</span>`).join('');
+$('#stats').innerHTML = [[25,'+','projects across robotics, embedded, IoT and Edge AI'],[6,'+','events hosted, coordinated or trained'],[4,'','winner’s certificates'],[8,'','course certifications']].map(([n,s,l]) => `<div class="card"><b data-n="${n}" data-s="${s}">${n}${s}</b><span>${l}</span></div>`).join('');
 
-// ---------- NAV ----------
-const nav = [["about", "About"], ["projects", "Projects"], ["achievements", "Awards"], ["certificates", "Certs"], ["gallery", "Gallery"], ["contact", "Contact"]];
-$("#links").innerHTML = nav.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("");
-document.title = `${S.name} — Robotics & Embedded Systems Portfolio`;
+/* About */
+$('#bio').innerHTML = '<h3>Curious, hands-on, eager to learn</h3>' + SITE.about.map(p => `<p>${esc(p)}</p>`).join('');
+$('#edu').innerHTML = `<h3>Education</h3><p>B.E. in Mechatronics Engineering<br>The Oxford College of Engineering (VTU), Bengaluru</p><div><span class="cgpa">8.5</span> / 10 CGPA</div><p>Graduating 2027</p>`;
+$('#skills').innerHTML = Object.entries(SITE.skills).map(([c, items]) => `<div class="card pad"><h3>${esc(c)}</h3>${items.map(([n, w]) => `<button class="tag" title="${esc(w)}" data-why="${esc(n + ': ' + w)}">${esc(n)}</button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('');
 
-// ---------- HERO ----------
-const L = S.links;
-const icons = [
-  L.linkedin && `<a class="ic" href="${esc(L.linkedin)}" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>`,
-  L.github && `<a class="ic" href="${esc(L.github)}" target="_blank" rel="noopener" aria-label="GitHub">gh</a>`,
-  L.whatsapp && `<a class="ic" href="${esc(L.whatsapp)}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px"><path d="M20.2 11.7a8.2 8.2 0 0 1-12 7.2L4 20l1.1-4a8.2 8.2 0 1 1 15.1-4.3Z"/><path d="M9 8.1c.4 2.8 2.5 4.9 5.2 5.4l1.4-1.2 2.1 1.2-.3 1.8a1.4 1.4 0 0 1-1.6 1.1c-4.8-.7-8.5-4.4-9.1-9.1a1.4 1.4 0 0 1 1.1-1.6l1.8-.3 1.2 2.1L9 8.1Z"/></svg></a>`,
-  S.email && `<a class="ic" href="mailto:${esc(S.email)}" aria-label="Email">@</a>`,
-  ...(L.other || []).map(o => `<a class="ic" href="${esc(o.url)}" target="_blank" rel="noopener" title="${esc(o.label)}">${esc(o.label.slice(0, 2).toLowerCase())}</a>`)
-].filter(Boolean).join("");
-$("#hero").innerHTML = `<div class="wrap hero-grid">
-  <div class="rv"><p class="kicker mono">// ${esc(S.location)}</p><h1>${esc(S.name)}</h1><p class="role">${esc(S.role)}</p>
-  <p class="pitch">${esc(S.pitch)}</p>
-  <div class="cta"><a class="btn pri" href="#projects">View Projects</a>${S.resume ? `<a class="btn" href="${esc(S.resume)}" download>Download Resume</a>` : ""}</div>
-  <div class="icons">${icons}</div></div>
-  <div class="frame rv">${im(S.photo, "profile.jpg", 600, 675)}</div></div>`;
+/* Cards */
+const item = (attrs, img, meta, title, text, cls = '', mcls = 'meta') => `<button class="card item ${cls}" ${attrs}><span class="pic"><img src="${img}" alt="${esc(title)}" loading="lazy"></span><span class="txt"><span class="${mcls}">${esc(meta)}</span><strong>${esc(title)}</strong><span>${esc(text)}</span></span></button>`;
 
-// ---------- ABOUT ----------
-const E = S.education;
-$("#about").innerHTML = `<div class="wrap"><h2>About &amp; Stack</h2><div class="grid g2">
-  <div class="card rv"><h4>Bio</h4><p style="margin:0">${esc(S.about)}</p>
-  <h4 style="margin-top:18px">Education</h4><p style="margin:0"><b>${esc(E.degree)}</b><br><span class="muted">${esc(E.college)} · ${esc(E.year)} · CGPA ${esc(E.cgpa)}</span></p></div>
-  <div class="card rv">${Object.entries(S.skills).map(([k, v]) => `<h4>${esc(k)}</h4><div style="margin-bottom:12px">${badges(v)}</div>`).join("")}</div></div></div>`;
-
-// ---------- PROJECTS ----------
-let pFilter = "All";
-function drawProjects() {
-  const cats = ["All", ...new Set(S.projects.map(p => p.category))];
-  const list = S.projects.filter(p => pFilter === "All" || p.category === pFilter);
-  $("#projects").innerHTML = `<div class="wrap"><h2>Featured Projects</h2>
-  <div class="chips">${cats.map(c => `<button class="chip ${c === pFilter ? "on" : ""}" data-act="pf" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-  <div class="grid g3">${list.map(p => `<button class="card pcard rv" data-act="proj" data-id="${esc(p.id)}">
-    ${im(p.images[0], p.title, 800, 500)}<div class="b"><span class="cat">${esc(p.category)}</span><h3 style="margin:4px 0">${esc(p.title)}</h3>
-    <p class="muted" style="margin:0 0 8px;font-size:.9rem">${esc(p.summary)}</p>${badges(p.tags)}</div></button>`).join("")}</div></div>`;
-  reveal();
+/* Projects */
+const FILTERS = { All: () => true, Robots: p => p.domain === 'Autonomous Robotics', 'Robotic arms': p => p.domain === 'Manipulators & Arms', IoT: p => p.domain === 'IoT & Edge AI',
+  AI: p => /WALL-E|LUNA|E-FARM|Cattle/.test(p.title), Vehicles: p => p.domain === 'RC & Mobility' };
+const ORDER = ['WALL-E','BUJA','E-FARM','Hexapod','Drain-Gard','Pick and','Long-Range','Line Following','LUNA','Bluetooth','WiFi Controlled','WU-RC'];
+const rank = p => ORDER.findIndex(k => p.title.includes(k));
+const emoji = t => [['Water','💧'],['Home','🏠'],['Drows','😴'],['Women','🛡️'],['Fire','🔥'],['Maze','🧩'],['Obstacle Avoid','🧭'],['Human','🚶'],['Blind','🦯'],['Gripper','🦾'],['Wireless','🔋'],['Energy','⚡'],['Cattle','🐄'],['Face','🙂'],['Pakshi','🚁']].find(([k]) => t.includes(k))?.[1] || '🤖';
+const short = t => { const s = t.split(/(?<=\.)\s/)[0]; return s.length > 120 ? s.slice(0, s.lastIndexOf(' ', 115)) + '…' : s; };
+function show(name) {
+  const list = P.map((p, i) => ({p, i})).filter(x => FILTERS[name](x.p));
+  const photo = list.filter(x => x.p.images.length).sort((a, b) => rank(a.p) - rank(b.p));
+  $('#builds').innerHTML = photo.map(({p, i}) => item(`data-p="${i}"`, p.images[0], p.mcu, p.title, short(p.overview), name === 'All' && /WALL-E|LUNA|WU-RC/.test(p.title) ? 'wide' : '')).join('');
+  const rest = list.filter(x => !x.p.images.length);
+  $('#extra').innerHTML = rest.map(({p, i}) => `<button class="card item dash" data-p="${i}"><span class="txt"><strong>${emoji(p.title)} ${esc(p.title)}</strong><span>${esc(short(p.overview))}</span></span></button>`).join('');
+  $('.more').hidden = !rest.length;
+  $$('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === name));
 }
-let car = 0, curP = null;
-function openProject(id) {
-  curP = S.projects.find(p => p.id === id); car = 0;
-  G.pj = (curP.images.length ? curP.images : [""]).map((s, i) => item(s, `${curP.title} ${i + 1}`, 800, 500));
-  drawModal(); $("#pm").classList.add("on"); $("#pm").scrollTop = 0; sync();
+$('#filters').innerHTML = Object.keys(FILTERS).map(f => `<button class="btn" data-f="${f}">${f}</button>`).join(''); show('All');
+
+/* Leadership, wins, certificates, contact */
+$('#shops').innerHTML = SITE.workshops.map((w, i) => item(`data-w="${i}"`, w.image, `${w.role}, ${w.when}`, w.title, w.impact)).join('');
+const wins = SITE.achievements.filter(a => a.image).sort((a, b) => /^2nd/.test(a.title) - /^2nd/.test(b.title));
+$('#wins').innerHTML = wins.map((a, i) => { const [place, ...rest] = a.title.split(' — ');
+  return item(`data-a="${i}"`, a.image, `${/^2nd/.test(place) ? '🥈' : '🏆'} ${place}, ${a.date}`, rest.join(' ') || a.title, a.detail.split(/, \d/)[0], '', 'meta win'); }).join('');
+$('#certs').innerHTML = SITE.certificates.map((c, i) => item(`data-c="${i}"`, c.image, c.date, c.title, c.issuer)).join('');
+$('#links').innerHTML = link('fa-brands fa-whatsapp', SITE.phone, SITE.links.whatsapp) + link('fa-solid fa-envelope', SITE.email, 'mailto:' + SITE.email) + link('fa-brands fa-linkedin-in', 'LinkedIn', SITE.links.linkedin) + link('fa-brands fa-github', 'GitHub', SITE.links.github);
+
+/* Gallery: filter by tag, then step through the filtered photos */
+let shots = [];
+function gallery(tag) {
+  shots = SITE.gallery.filter(g => tag === 'All' || g.tag === tag);
+  $('#photos').innerHTML = shots.map((g, i) => item(`data-g="${i}"`, g.image, g.event, g.caption, '', 'shot')).join('');
+  $$('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tag));
 }
-function drawModal() {
-  const p = curP, n = G.pj.length, it = G.pj[car];
-  const sec = (t, b) => b ? `<div><h4>${t}</h4>${b}</div>` : "";
-  $("#pm-body").innerHTML = `<div class="car"><img src="${esc(it.src)}" alt="${esc(it.cap)}" data-lb="pj" data-i="${car}" onerror="this.onerror=null;this.src='${esc(it.fb)}'">
-    ${n > 1 ? `<button class="nv l" data-act="cprev" aria-label="Previous image">‹</button><button class="nv r" data-act="cnext" aria-label="Next image">›</button>` : ""}</div>
-    <span class="cat">${esc(p.category)}</span><h2 style="margin:4px 0 6px">${esc(p.title)}</h2><p class="muted" style="margin:0">${esc(p.summary)}</p>
-    <div class="dets two">${sec("Problem", `<p style="margin:0">${esc(p.problem)}</p>`)}${sec("My role", `<p style="margin:0">${esc(p.role)}</p>`)}</div>
-    <div class="dets">${sec("System architecture", `<p style="margin:0">${esc(p.architecture)}</p>`)}${sec("Hardware stack", badges(p.hardware))}
-    ${sec("Engineering challenges solved", `<ul>${(p.challenges || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul>`)}${sec("Outcomes", badges(p.metrics))}</div>
-    <div class="cta">${p.video ? `<a class="btn pri" href="${esc(p.video)}" target="_blank" rel="noopener">▶ Demo Video</a>` : ""}${p.github ? `<a class="btn" href="${esc(p.github)}" target="_blank" rel="noopener">GitHub Repo</a>` : ""}</div>`;
+$('#gfilters').innerHTML = ['All', ...new Set(SITE.gallery.map(g => g.tag))].map(t => `<button class="btn" data-t="${t}">${t}</button>`).join(''); gallery('All');
+let at = 0;
+function photo(i) {
+  at = (i + shots.length) % shots.length; const g = shots[at];
+  $('#body').innerHTML = `<h3>${esc(g.caption)}</h3><div class="shots"><img src="${g.image}" alt="${esc(g.caption)}"></div><p>${esc(g.event)}</p><button class="btn" data-step="-1">Previous</button> <button class="btn" data-step="1">Next</button>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
 }
+$('#dlg').addEventListener('keydown', e => { if ($('[data-step]') && /^Arrow(Left|Right)$/.test(e.key)) photo(at + (e.key === 'ArrowLeft' ? -1 : 1)); });
 
-// ---------- ACHIEVEMENTS ----------
-G.ach = S.achievements.filter(a => a.image).map(a => item(a.image, a.title, 800, 600));
-let ai = 0;
-$("#achievements").innerHTML = `<div class="wrap"><h2>Achievements &amp; Hackathons</h2><div class="tl">${S.achievements.map(a => {
-  const k = a.image ? ai++ : -1;
-  return `<div class="card rv ach"><div><span class="date">${esc(a.date)} · ${esc(a.type)}</span><h3 style="margin:4px 0">${esc(a.title)}</h3><p class="muted" style="margin:0">${esc(a.detail)}</p></div>${a.image ? `<div class="athumb">${im(a.image, a.title, 800, 600, `data-lb="ach" data-i="${k}"`)}</div>` : ""}</div>`;
-}).join("")}</div></div>`;
-
-// ---------- CERTIFICATES ----------
-G.certs = S.certificates.map(c => item(c.image, c.title, 800, 600));
-$("#certificates").innerHTML = `<div class="wrap"><h2>Certificates</h2><div class="grid g3">${S.certificates.map((c, i) =>
-  `<div class="card cert rv">${im(c.image, c.title, 800, 600, `data-lb="certs" data-i="${i}"`)}<h3>${esc(c.title)}</h3>
-  <p class="muted" style="margin:0 0 8px;font-size:.88rem">${esc(c.issuer)} · ${esc(c.date)}</p>${c.note ? `<p class="muted" style="margin:0 0 10px;font-size:.8rem">${esc(c.note)}</p>` : ""}
-  ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Verify / View Credential →</a>` : (c.image ? "" : `<span class="muted" style="font-size:.85rem">Credential link not added</span>`)}</div>`).join("")}</div></div>`;
-
-// ---------- GALLERY ----------
-let gFilter = "All";
-const gSizes = [[800, 600], [800, 1000], [800, 700], [800, 900]];
-function drawGallery() {
-  const tags = ["All", ...new Set(S.gallery.map(g => g.tag).filter(Boolean))];
-  const list = S.gallery.filter(g => gFilter === "All" || g.tag === gFilter);
-  G.gal = list.map((g, i) => item(g.image, g.caption, ...gSizes[i % 4]));
-  $("#gallery").innerHTML = `<div class="wrap"><h2>Workshop &amp; Build Gallery</h2>
-  <div class="chips">${tags.map(t => `<button class="chip ${t === gFilter ? "on" : ""}" data-act="gf" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-  <div class="masonry">${list.map((g, i) => `<figure class="rv">${im(g.image, g.caption, ...gSizes[i % 4], `data-lb="gal" data-i="${i}"`)}
-  <figcaption>${esc(g.caption)}<small>${esc(g.event)}</small></figcaption></figure>`).join("")}</div></div>`;
-  reveal();
+/* One dialog for every card */
+function open(title, images, html, url, label) {
+  $('#body').innerHTML = `<h2>${esc(title)}</h2><div class="shots">${images.map(s => `<img src="${s}" alt="${esc(title)}">`).join('')}</div>${html}${url ? link('', label, url) : ''}`;
+  $('#dlg').showModal(); $('#dlg').scrollTop = 0;
 }
-
-// ---------- CONTACT / FOOTER ----------
-$("#contact").innerHTML = `<div class="wrap"><h2>Contact</h2><div class="card rv" style="text-align:center;padding:32px 20px">
-  <p class="muted" style="margin-top:0">Open to internships, projects and robotics / embedded roles.</p>
-  <p class="mono" style="margin:0 0 14px"><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><br><a href="tel:${esc(S.phone.replace(/[^\d+]/g, ""))}">${esc(S.phone)}</a></p>
-  <div class="cta" style="justify-content:center"><button class="btn pri" data-act="copy">Copy Email</button>
-  ${L.linkedin ? `<a class="btn" href="${esc(L.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}${L.github ? `<a class="btn" href="${esc(L.github)}" target="_blank" rel="noopener">GitHub</a>` : ""}${L.whatsapp ? `<a class="btn" href="${esc(L.whatsapp)}" target="_blank" rel="noopener" aria-label="Chat with me on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px"><path d="M20.2 11.7a8.2 8.2 0 0 1-12 7.2L4 20l1.1-4a8.2 8.2 0 1 1 15.1-4.3Z"/><path d="M9 8.1c.4 2.8 2.5 4.9 5.2 5.4l1.4-1.2 2.1 1.2-.3 1.8a1.4 1.4 0 0 1-1.6 1.1c-4.8-.7-8.5-4.4-9.1-9.1a1.4 1.4 0 0 1 1.1-1.6l1.8-.3 1.2 2.1L9 8.1Z"/></svg>WhatsApp</a>` : ""}</div>
-  <p class="muted mono" style="margin:26px 0 6px;font-size:.78rem">ONLINE PROFILE</p><div class="big-url">${esc(S.url)}</div></div></div>`;
-$("#foot").textContent = `© ${new Date().getFullYear()} ${S.name} · Built with HTML, CSS & JS`;
-
-// ---------- INTERACTIONS ----------
-function sync() { document.body.classList.toggle("lock", !!($("#pm.on") || $("#lb.on"))); }
-function drawLB() { const it = LB.items[LB.i], im = $("#lb-img"); im.onerror = () => { im.onerror = null; im.src = it.fb }; im.src = it.src; im.alt = it.cap; $("#lb-cap").textContent = `${it.cap} (${LB.i + 1}/${LB.items.length})`; }
-function step(d) { LB.i = (LB.i + d + LB.items.length) % LB.items.length; drawLB(); }
-function closeLB() { $("#lb").classList.remove("on"); sync(); }
-function closePM() { $("#pm").classList.remove("on"); sync(); }
-
-document.addEventListener("click", e => {
-  const l = e.target.closest("[data-lb]");
-  if (l) { LB = { items: G[l.dataset.lb], i: +l.dataset.i }; drawLB(); $("#lb").classList.add("on"); sync(); return; }
-  if (e.target.id === "pm") return closePM();
-  const t = e.target.closest("[data-act]"); if (!t) return;
-  const a = t.dataset.act;
-  if (a === "pf") { pFilter = t.dataset.v; drawProjects(); }
-  else if (a === "gf") { gFilter = t.dataset.v; drawGallery(); }
-  else if (a === "proj") openProject(t.dataset.id);
-  else if (a === "close") closePM();
-  else if (a === "cprev" || a === "cnext") { car = (car + (a === "cnext" ? 1 : -1) + G.pj.length) % G.pj.length; drawModal(); }
-  else if (a === "lbclose") closeLB();
-  else if (a === "lbprev") step(-1);
-  else if (a === "lbnext") step(1);
-  else if (a === "copy") { navigator.clipboard?.writeText(S.email).then(() => { t.textContent = "Copied ✓"; setTimeout(() => t.textContent = "Copy Email", 1800); }).catch(() => { t.textContent = S.email; }); }
+document.addEventListener('click', e => {
+  if (e.target.id === 'dlg') return e.target.close();
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.f) show(d.f);
+  if (d.t) gallery(d.t);
+  if (d.g) photo(+d.g);
+  if (d.step) photo(at + +d.step);
+  if (d.why) b.parentElement.querySelector('.why').textContent = d.why;
+  if (d.p) { const p = P[d.p]; open(p.title, p.images, `<p>${esc(p.overview)}</p><h3>Problem</h3><p>${esc(p.problem)}</p><h3>Key components</h3>${ul(p.components)}<h3>Working principle</h3>${ul(p.working)}<p>${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</p>`, p.github, 'View on GitHub'); }
+  if (d.w) { const w = SITE.workshops[d.w]; open(w.title, [w.image], `<p>${esc(w.role)}, ${esc(w.when)}</p><p>${esc(w.impact)}</p>`); }
+  if (d.a) { const a = wins[d.a]; open(a.title, [a.image], `<p>${esc(a.detail)}</p>`); }
+  if (d.c) { const c = SITE.certificates[d.c]; open(c.title, [c.image], `<p>${esc(c.issuer)}, ${esc(c.date)}</p><p>${esc(c.note)}</p>`, c.url, 'Verify certificate'); }
 });
-document.addEventListener("keydown", e => {
-  if ($("#lb.on")) { if (e.key === "Escape") closeLB(); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); }
-  else if (e.key === "Escape") closePM();
-});
-$("#lb").addEventListener("click", e => { if (e.target.id === "lb") closeLB(); });
-$("#theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; };
 
-// Scroll reveal
-const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .12 }) : null;
-function reveal() { $$(".rv:not(.in)").forEach(el => io ? io.observe(el) : el.classList.add("in")); }
-drawProjects(); drawGallery(); reveal();
+/* Robot face follows the pointer and opens Projects */
+const eyes = $('.eyes');
+const look = e => { const r = $('#bot').getBoundingClientRect(), x = e.clientX - r.x - r.width/2, y = e.clientY - r.y - r.height/2, h = Math.hypot(x, y) || 1; eyes.style.translate = `${x/h*7}px ${y/h*5}px`; };
+addEventListener('pointermove', look); addEventListener('pointerdown', look);
+$('#bot').onclick = () => { $('#projects').scrollIntoView(); const h = $('#phead'); h.classList.remove('pulse'); void h.offsetWidth; h.classList.add('pulse'); };
+
+/* Active nav pill and counting stats */
+const spy = () => { let id = 'home'; $$('main>section').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) id = s.id; });
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) id = 'contact';
+  $$('nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); };
+addEventListener('scroll', spy, {passive: true}); spy();
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); const t0 = performance.now();
+  const step = t => { const k = Math.max(0, Math.min((t - t0) / 1200, 1)); $$('[data-n]').forEach(el => el.textContent = Math.round(el.dataset.n * k) + el.dataset.s); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }).observe($('#stats'));
