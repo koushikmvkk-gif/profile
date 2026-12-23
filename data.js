@@ -1182,13 +1182,6 @@ const SITE = {
  ],
  "achievements": [
   {
-   "date": "2nd PUC",
-   "title": "Overall Excellence Award — Charans PU College",
-   "detail": "Awarded in 2nd PUC for outstanding all-round academic performance at Charans PU College, where I also served as College President.",
-   "type": "Award",
-   "image": "assets/workshop/award.jpg"
-  },
-  {
    "date": "2026",
    "title": "Smart India Hackathon 2026",
    "detail": "Environmental intelligence network (Hardware, Disaster Management).",
@@ -1359,6 +1352,13 @@ const SITE = {
    "when": "OXYGNIT",
    "role": "Speaker",
    "impact": "Spoke on stage at the college technical fest."
+  },
+  {
+   "image": "assets/workshop/award.jpg",
+   "title": "Receiving a trophy at an award ceremony",
+   "when": "College event",
+   "role": "Recognition",
+   "impact": "Receiving a trophy at an award ceremony."
   }
  ]
 };
@@ -1523,8 +1523,8 @@ SITE.gallery = [
  },
  {
   "image": "assets/workshop/award.jpg",
-  "caption": "Overall Excellence Award (College President)",
-  "event": "Charans PU College, 2nd PUC",
+  "caption": "Receiving a trophy at an award ceremony",
+  "event": "College event",
   "tag": "Events"
  },
  {
@@ -1534,3 +1534,4 @@ SITE.gallery = [
   "tag": "Events"
  }
 ];
+
