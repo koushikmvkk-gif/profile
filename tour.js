@@ -24,7 +24,7 @@ function build() {
   each('#skills>.card', el => { const k = el.querySelector('h3').textContent; return `${k}: ${SITE.skills[k].slice(0, 4).map(x => x[0]).join(', ')} and more.`; });
   each('#builds>[data-p], #extra>[data-p]', el => { const p = P[el.dataset.p]; return `${p.title}. ${first(p.overview).slice(0, 170)}`; });
   each('#shops>[data-w]', el => { const w = SITE.workshops[el.dataset.w]; return `${w.title}. ${w.role}, ${w.when}.`; });
-  each('#wins>[data-a]', el => wins[el.dataset.a].title.replace(' — ', ', ') + '.');
+  each('#wins>[data-a]', el => wins[el.dataset.a].title.replace(' — ', ' in ') + '.');
   each('#certs>[data-c]', el => { const c = SITE.certificates[el.dataset.c]; return `Certificate: ${c.title}, from ${c.issuer}.`; });
   add('#gfilters', 'The gallery has photos of his builds, workshops and events. Tap any one to enlarge it.');
   add('#contact .panel', 'That’s the tour! To work with Koushik, reach him by email, WhatsApp or LinkedIn. Tap me to ask anything.');
@@ -92,3 +92,4 @@ addEventListener('resize', () => { if (pin) { pin = fit(pin.x, pin.y); moveBot(p
 addEventListener('click', e => { if (!e.target.closest('#bot')) return;
   if (dragged) { dragged = false; e.stopImmediatePropagation(); return; } if (on) end(); }, true);
 })();
+
