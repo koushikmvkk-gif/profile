@@ -11,6 +11,15 @@ $('#intro').innerHTML = `<span class="pill">Mechatronics Engineering, 2023–202
 $('#frame').innerHTML = `<img src="${SITE.photo}" alt="Koushik M">` + [['🤖 Robotics','top:12%;left:-24px'],['🧠 Edge AI','bottom:20%;right:-20px'],['📡 IoT','bottom:-10px;left:30px']].map(([t,p]) => `<span class="chip" style="${p}">${t}</span>`).join('');
 $('#stats').innerHTML = [[25,'+','projects across robotics, embedded, IoT and Edge AI'],[6,'+','events hosted, coordinated or trained'],[4,'','winner’s certificates'],[8,'','course certifications']].map(([n,s,l]) => `<div class="card"><b data-n="${n}" data-s="${s}">${n}${s}</b><span>${l}</span></div>`).join('');
 
+/* Resume button beside the contact links */
+const resumeBtn = () => `<a class="btn main" href="${SITE.resume}" download="Koushik_M_Resume.pdf"><i class="fa-solid fa-download"></i>Download resume</a>`;
+if (SITE.resume) $('#intro .btns').insertAdjacentHTML('beforeend', resumeBtn());
+/* preview hosts that block plain downloads offer their own save function */
+let saver; window.claude?.use?.('downloads').then(d => saver = d);
+document.addEventListener('click', e => { const a = e.target.closest?.('a[download]'); if (!a || !saver || !a.href.startsWith('data:')) return; e.preventDefault();
+  const bytes = Uint8Array.from(atob(a.href.split(',')[1]), c => c.charCodeAt(0));
+  saver.save({filename: a.download, data: new Blob([bytes], {type: 'application/pdf'})}).catch(() => {}); });
+
 /* About */
 $('#bio').innerHTML = '<h3>Curious, hands-on, eager to learn</h3>' + SITE.about.map(p => `<p>${esc(p)}</p>`).join('');
 $('#edu').innerHTML = `<h3>Education</h3><p>B.E. in Mechatronics Engineering<br>The Oxford College of Engineering (VTU), Bengaluru</p><div><span class="cgpa">8.5</span> / 10 CGPA</div><p>Graduating 2027</p>`;
@@ -43,7 +52,7 @@ const wins = SITE.achievements.filter(a => a.image).sort((a, b) => /^2nd/.test(a
 $('#wins').innerHTML = wins.map((a, i) => { const [place, ...rest] = a.title.split(' — ');
   return item(`data-a="${i}"`, a.image, `${/^2nd/.test(place) ? '🥈' : '🏆'} ${place}, ${a.date}`, rest.join(' ') || a.title, a.detail.split(/, \d/)[0], '', 'meta win'); }).join('');
 $('#certs').innerHTML = SITE.certificates.map((c, i) => item(`data-c="${i}"`, c.image, c.date, c.title, c.issuer)).join('');
-$('#links').innerHTML = link('fa-brands fa-whatsapp', SITE.phone, SITE.links.whatsapp) + link('fa-solid fa-envelope', SITE.email, 'mailto:' + SITE.email) + link('fa-brands fa-linkedin-in', 'LinkedIn', SITE.links.linkedin) + link('fa-brands fa-github', 'GitHub', SITE.links.github);
+$('#links').innerHTML = link('fa-brands fa-whatsapp', SITE.phone, SITE.links.whatsapp) + link('fa-solid fa-envelope', SITE.email, 'mailto:' + SITE.email) + link('fa-brands fa-linkedin-in', 'LinkedIn', SITE.links.linkedin) + link('fa-brands fa-github', 'GitHub', SITE.links.github) + (SITE.resume ? resumeBtn() : '');
 
 /* Gallery: filter by tag, then step through the filtered photos */
 let shots = [];
@@ -80,11 +89,10 @@ document.addEventListener('click', e => {
   if (d.c) { const c = SITE.certificates[d.c]; open(c.title, [c.image], `<p>${esc(c.issuer)}, ${esc(c.date)}</p><p>${esc(c.note)}</p>`, c.url, 'Verify certificate'); }
 });
 
-/* Robot face follows the pointer and opens Projects */
+/* Robot face follows the pointer (chat is in fx.js) */
 const eyes = $('.eyes');
 const look = e => { const r = $('#bot').getBoundingClientRect(), x = e.clientX - r.x - r.width/2, y = e.clientY - r.y - r.height/2, h = Math.hypot(x, y) || 1; eyes.style.translate = `${x/h*7}px ${y/h*5}px`; };
 addEventListener('pointermove', look); addEventListener('pointerdown', look);
-$('#bot').onclick = () => { $('#projects').scrollIntoView(); const h = $('#phead'); h.classList.remove('pulse'); void h.offsetWidth; h.classList.add('pulse'); };
 
 /* Active nav pill and counting stats */
 const spy = () => { let id = 'home'; $$('main>section').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) id = s.id; });
