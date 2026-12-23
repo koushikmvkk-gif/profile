@@ -17,17 +17,17 @@ function build() {
   if (typeof show === 'function') { show('All'); gallery('All'); }
   const s = [], add = (sel, text) => { const el = $(sel); if (el) s.push([el, text]); };
   const each = (sel, fn) => $$(sel).forEach(el => { const t = fn(el); if (t) s.push([el, t]); });
-  add('#intro', 'Hi! I’m Koushik’s robot. Follow me and I’ll show you around.');
-  add('#stats', 'A quick look: more than 25 projects, events, competition wins and course certifications.');
-  add('#bio', first(SITE.about[0]));
-  add('#edu', `He studies ${SITE.education.degree}, graduating in ${SITE.education.year}, with a CGPA of 8.5 out of 10.`);
+  add('#intro', 'Hi there! I’m Koushik’s robot friend. Let me introduce him to you. Come with me!');
+  add('#stats', 'Here’s my friend at a glance: more than 25 projects, events, competition wins and course certifications.');
+  add('#bio', 'My friend Koushik is a final-year Mechatronics Engineering student at The Oxford College of Engineering, Bengaluru. He learns by building, and has completed more than 25 projects in robotics, IoT and Edge AI.');
+  add('#edu', `He is studying ${SITE.education.degree}, graduating in ${SITE.education.year}, with a CGPA of 8.5 out of 10.`);
   each('#skills>.card', el => { const k = el.querySelector('h3').textContent; return `${k}: ${SITE.skills[k].slice(0, 4).map(x => x[0]).join(', ')} and more.`; });
   each('#builds>[data-p], #extra>[data-p]', el => { const p = P[el.dataset.p]; return `${p.title}. ${first(p.overview).slice(0, 170)}`; });
   each('#shops>[data-w]', el => { const w = SITE.workshops[el.dataset.w]; return `${w.title}. ${w.role}, ${w.when}.`; });
   each('#wins>[data-a]', el => wins[el.dataset.a].title.replace(' — ', ', ') + '.');
   each('#certs>[data-c]', el => { const c = SITE.certificates[el.dataset.c]; return `Certificate: ${c.title}, from ${c.issuer}.`; });
   add('#gfilters', 'The gallery has photos of his builds, workshops and events. Tap any one to enlarge it.');
-  add('#contact .panel', 'That’s the tour! To work with Koushik, reach him by email, WhatsApp or LinkedIn. Tap me to ask anything.');
+  add('#contact .panel', 'And that’s my friend Koushik! If you’d like to work with him, reach him by email, WhatsApp or LinkedIn. Tap me if you want to know more.');
   return s;
 }
 const moveBot = (x, y) => Object.assign(bot.style, {left:x+'px', top:y+'px', right:'auto', bottom:'auto', translate:'0 0'});
@@ -92,4 +92,3 @@ addEventListener('resize', () => { if (pin) { pin = fit(pin.x, pin.y); moveBot(p
 addEventListener('click', e => { if (!e.target.closest('#bot')) return;
   if (dragged) { dragged = false; e.stopImmediatePropagation(); return; } if (on) end(); }, true);
 })();
-

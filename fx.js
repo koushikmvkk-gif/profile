@@ -17,7 +17,7 @@ function findProject(q) {
 }
 function answer(raw) {
   const q = norm(raw), L = SITE.links;
-  if (has(q, /^(hi|hii+|hello|hey|yo|namaste|good (morning|evening|afternoon))\b/)) return 'Hi! Ask me about Koushik’s projects, skills, education, awards, certificates or how to reach him.';
+  if (has(q, /^(hi|hii+|hello|hey|yo|namaste|good (morning|evening|afternoon))\b/)) return 'Hi! I’m Koushik’s friend. Ask me about his projects, skills, education, awards, certificates or how to reach him.';
   if (has(q, /\b(thanks|thank you)\b/)) return 'You’re welcome!';
   if (has(q, /\b(contact|email|mail|phone|number|whatsapp|reach|linkedin|github|hire|hiring|internship|job|opportunit\w*|collab\w*|available|resume|cv)\b/))
     return `<a href="${SITE.resume}" download="Koushik_M_Resume.pdf">Download his resume (PDF)</a><br>Koushik is open to internships and robotics / embedded collaborations.<br>Email: <a href="mailto:${SITE.email}">${SITE.email}</a><br>Phone: ${esc(SITE.phone)}<br><a href="${L.linkedin}" target="_blank" rel="noopener">LinkedIn</a> · <a href="${L.github}" target="_blank" rel="noopener">GitHub</a> · <a href="${L.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`;
@@ -39,26 +39,50 @@ function answer(raw) {
   if (has(q, /\b(workshop\w*|leader\w*|lead|teach\w*|mentor\w*|event\w*|club)\b/)) return 'Leading and teaching:' + list(SITE.workshops.map(w => `${w.title}: ${w.role}, ${w.when}`));
   if (has(q, /\b(skills?|stack|tools?|languages?|programming|technolog\w*|know)\b/)) return Object.entries(SITE.skills).map(([c, s]) => `<b>${esc(c)}</b>: ${esc(s.map(x => x[0]).join(', '))}`).join('<br>');
   if (has(q, /\b(where|location|based|city)\b/)) return `Koushik is based in ${esc(SITE.location)}.`;
-  if (has(q, /\b(who|about|introduce|yourself|koushik)\b/)) return esc(SITE.about[0]);
+  if (has(q, /\b(who|about|introduce|yourself|koushik)\b/)) return 'My friend Koushik is a final-year Mechatronics Engineering student at The Oxford College of Engineering, Bengaluru. He learns by building, and has completed more than 25 projects in robotics, IoT and Edge AI.';
   const w = words(q), hits = P.map((p, i) => [i, (' ' + norm(JSON.stringify(p)) + ' ')]).filter(([, t]) => w.some(x => x.length > 2 && t.includes(` ${x} `))).slice(0, 5);
   if (hits.length) return 'These projects mention that:<br>' + hits.map(([i]) => open(i)).join('');
-  if (has(q, /\b(projects?|built|builds?|best|flagship)\b/)) return esc(SITE.about[1]) + `<br><small>Name any one and I’ll explain it.</small>`;
+  if (has(q, /\b(projects?|built|builds?|best|flagship)\b/)) return `My friend’s flagship builds are WALL-E, LUNA, Drain-Gard, E-FARM, BUJA, FireSpark and Pakshi.<br><small>Name any one and I’ll explain it.</small>`;
   return `I can only answer from this portfolio, and I couldn’t find that. Try a project name or “skills”, or email <a href="mailto:${SITE.email}">${SITE.email}</a>.`;
 }
 
 /* Chat window, opened by the robot face */
 const chat = document.createElement('div'); chat.id = 'chat'; chat.hidden = true;
 chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Chat about Koushik');
-chat.innerHTML = `<header><b>Ask my robot</b><button type="button" id="cx" aria-label="Close chat">✕</button></header><div id="log" aria-live="polite"></div>
+chat.innerHTML = `<header><b>Ask Koushik’s friend</b><button type="button" id="cx" aria-label="Close chat">✕</button></header><div id="log" aria-live="polite"></div>
 <div id="quick">${['Who is Koushik?','Tell me about WALL-E','Skills','Awards','Contact'].map(t => `<button type="button" class="tag" data-q="${t}">${t}</button>`).join('')}</div>
 <form id="ask"><input id="q" autocomplete="off" placeholder="Ask a question…" aria-label="Your question"><button class="btn main">Send</button></form>`;
 document.body.append(chat);
 const bot = $('#bot'), log = $('#log');
-bot.setAttribute('aria-label', 'Chat with my robot'); bot.querySelector('.tip').textContent = 'Ask me anything!';
+bot.setAttribute('aria-label', 'Chat with Koushik’s robot friend'); bot.querySelector('.tip').textContent = 'Ask me anything!';
 const say = (html, who) => { const m = document.createElement('div'); m.className = 'msg ' + who; m.innerHTML = html; log.append(m); log.scrollTop = who === 'me' ? log.scrollHeight : m.offsetTop - log.offsetTop - 8; };
-const send = t => { say(esc(t), 'me'); setTimeout(() => say(answer(t), 'bot'), 300); };
-say('Hi, I’m Koushik’s robot. Ask me about his work.', 'bot');
-const toggle = on => { chat.hidden = !on; bot.setAttribute('aria-expanded', on); if (on && matchMedia('(pointer:fine)').matches) $('#q').focus(); };
+/* Voice: tap the mic to ask aloud; replies then come as text and speech */
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition, tts = 'speechSynthesis' in window;
+let talking = false, rec = null;
+const hushChat = () => tts && speechSynthesis.cancel();
+function speak(html) {
+  if (!talking || !tts) return; hushChat();
+  const d = document.createElement('div'); d.innerHTML = html.replace(/<br>|<\/li>|<\/b>:/g, '. ');
+  d.querySelectorAll('button, small').forEach(x => x.remove());
+  const u = new SpeechSynthesisUtterance(d.textContent.replace(/(\.\s*){2,}/g, '. ')); u.lang = 'en-IN'; speechSynthesis.speak(u);
+}
+const send = t => { say(esc(t), 'me'); setTimeout(() => { const a = answer(t); say(a, 'bot'); if (!chat.hidden) speak(a); }, 300); };
+say('Hi, I’m Koushik’s robot friend. Let me tell you about him. What would you like to know?', 'bot');
+const mic = document.createElement('button'); mic.type = 'button'; mic.id = 'mic'; mic.innerHTML = '<i class="fa-solid fa-microphone"></i>'; mic.setAttribute('aria-label', 'Ask by voice');
+const mute = document.createElement('button'); mute.type = 'button'; mute.id = 'mute'; mute.hidden = true; mute.textContent = 'Mute voice';
+$('#ask').prepend(mic); $('#cx').before(mute);
+mute.onclick = () => { talking = false; mute.hidden = true; hushChat(); };
+mic.onclick = () => {
+  if (rec) return rec.stop();
+  talking = tts; mute.hidden = !tts; hushChat();
+  if (!Rec) { const a = 'Voice input isn’t supported in this browser. Type your question and I’ll read the answer aloud.'; say(a, 'bot'); return speak(a); }
+  rec = new Rec(); rec.lang = 'en-IN';
+  rec.onresult = e => send(e.results[0][0].transcript);
+  rec.onerror = e => say(/not-allowed|service/.test(e.error) ? 'I can’t use the microphone here. Allow mic access, or type your question.' : 'I didn’t catch that. Tap the mic and try again.', 'bot');
+  rec.onend = () => { rec = null; mic.classList.remove('on'); $('#q').placeholder = 'Ask a question…'; };
+  try { rec.start(); mic.classList.add('on'); $('#q').placeholder = 'Listening…'; } catch { rec = null; }
+};
+const toggle = on => { if (!on) { hushChat(); rec?.abort(); } chat.hidden = !on; bot.setAttribute('aria-expanded', on); if (on && matchMedia('(pointer:fine)').matches) $('#q').focus(); };
 bot.onclick = () => toggle(chat.hidden);
 $('#cx').onclick = () => { toggle(false); bot.focus(); };
 chat.addEventListener('keydown', e => e.key === 'Escape' && toggle(false));
@@ -118,4 +142,3 @@ $$('.stats .card').forEach((el, i) => { el.style.cursor = 'pointer'; el.tabIndex
 $$('.chip').forEach(el => { el.style.cursor = 'pointer'; el.tabIndex = 0; el.onclick = () => { toggle(true); send(el.textContent.replace(/^\S+\s/, '')); }; el.onkeydown = e => e.key === 'Enter' && el.click(); });
 window.askBot = answer;
 })();
-

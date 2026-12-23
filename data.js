@@ -6,9 +6,9 @@ const SITE = {
  "location": "Bengaluru, India",
  "email": "koushikmvkk@gmail.com",
  "phone": "+91 9880517556",
- "resume": "assets/Koushik_M_Resume.pdf?v=resume-20261223",
+ "resume": "assets/Koushik_M_Resume.pdf?v=profile9",
  "photo": "assets/profile.jpg",
- "url": "https://koushikmvkk-gif.github.io/profile/",
+ "url": "https://github.com/koushikmvkk-gif",
  "links": {
   "linkedin": "https://www.linkedin.com/in/koushik-nair-4556b0291",
   "github": "https://github.com/koushikmvkk-gif",
@@ -1534,4 +1534,3 @@ SITE.gallery = [
   "tag": "Events"
  }
 ];
-
