@@ -32,7 +32,6 @@ function answer(raw) {
   const skill = Object.values(SITE.skills).flat().find(([n]) => ` ${q} `.includes(` ${norm(n)} `));
   if (skill) { const uses = P.map((p, i) => i).filter(i => ` ${norm([P[i].mcu, ...P[i].tags, ...P[i].components].join(' '))} `.includes(` ${norm(skill[0])} `)).slice(0, 4);
     return `<b>${esc(skill[0])}</b>: ${esc(skill[1])}.${uses.length ? '<br>Seen in:<br>' + uses.map(open).join('') : ''}`; }
-  if (has(q, /\b(president|puc?|charans|excellence)\b/)) return esc(SITE.achievements.find(a => /Excellence/.test(a.title)).detail.replace('where I also','where Koushik also'));
   if (has(q, /\b(cgpa|gpa|marks|college|education|study\w*|degree|graduat\w*|university|branch)\b/)) { const e = SITE.education; return `${esc(e.degree)} at ${esc(e.college)}, graduating ${e.year}, with a CGPA of ${e.cgpa}.`; }
   if (has(q, /\b(certificat\w*|course\w*|nptel)\b/)) return 'Certificates:' + list(SITE.certificates.map(c => `${c.title} (${c.issuer})`));
   if (has(q, /\b(award\w*|win\w*|won|achievement\w*|prize\w*|competition\w*)\b/)) return 'Awards and achievements:' + list(SITE.achievements.map(a => a.title));
@@ -118,3 +117,4 @@ $$('.stats .card').forEach((el, i) => { el.style.cursor = 'pointer'; el.tabIndex
 $$('.chip').forEach(el => { el.style.cursor = 'pointer'; el.tabIndex = 0; el.onclick = () => { toggle(true); send(el.textContent.replace(/^\S+\s/, '')); }; el.onkeydown = e => e.key === 'Enter' && el.click(); });
 window.askBot = answer;
 })();
+
