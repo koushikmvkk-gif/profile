@@ -6,7 +6,7 @@ const SITE = {
  "location": "Bengaluru, India",
  "email": "koushikmvkk@gmail.com",
  "phone": "+91 9880517556",
- "resume": "assets/Koushik_M_Resume.pdf",
+ "resume": "assets/Koushik_M_Resume.pdf?v=resume-20261223",
  "photo": "assets/profile.jpg",
  "url": "https://koushikmvkk-gif.github.io/profile/",
  "links": {
